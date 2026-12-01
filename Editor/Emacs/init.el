@@ -42,6 +42,9 @@
 (column-number-mode -1)
 (size-indication-mode 1)
 (global-display-line-numbers-mode 1)
+(global-whitespace-mode 1)
+(with-eval-after-load 'whitespace
+  (setq whitespace-style (remove 'newline-mark whitespace-style)))
 
 ;;; Theme
 (use-package solarized-theme
@@ -154,23 +157,6 @@
   :after (cape yasnippet)
   :config (add-to-list 'completion-at-point-functions #'yasnippet-capf))
 
-;; org-mode
-(use-package org
-  :ensure nil
-  :custom
-  (org-startup-indented t)
-  (org-hide-emphasis-markers t)
-  (org-return-follows-link t))
-
-(use-package org-modern
-  :ensure t
-  :hook ((org-mode . org-modern-mode)
-         (org-agenda-finalize . org-modern-agenda)))
-
-(use-package org-appear
-  :ensure t
-  :hook (org-mode . org-appear-mode))
-
 (use-package consult
   :bind (("C-s" . consult-line)
          ("C-x b" . consult-buffer)))
@@ -189,3 +175,31 @@
   :ensure t
   :after (embark consult)
   :hook (embark-collect-mode . consult-preview-at-point-mode))
+
+;; org-mode
+(use-package org
+  :ensure nil
+  :custom
+  (org-startup-indented t)
+  (org-startup-with-inline-images t)
+  (org-hide-emphasis-markers t)
+  (org-return-follows-link t)
+  (org-startup-with-latex-preview t)           ; formule renderizzate all'apertura
+  (org-preview-latex-default-process 'dvisvgm) ; anteprime SVG nitide
+  :config
+  (plist-put org-format-latex-options :scale 1.5))
+
+(use-package org-fragtog
+  :hook (org-mode . org-fragtog-mode))
+
+;; Note collegate con backlink, come in Obsidian
+(use-package org-roam
+  :custom
+  (org-roam-directory (expand-file-name "~/Documenti/github/Appunti/"))
+  :bind (("C-c n f" . org-roam-node-find)
+         ("C-c n i" . org-roam-node-insert)
+         ("C-c n l" . org-roam-buffer-toggle))
+  :config
+  (org-roam-db-autosync-mode 1))
+
+(use-package auctex)
