@@ -11,6 +11,7 @@
     freecad
     openscad
     emacs
+    obsidian
   ];
 
   programs.home-manager.enable = true;
