@@ -7,6 +7,8 @@
     wget
     curl
     gcc
+    gnupg
+    pinentry-qt
 
     # Toolchain Rust
     rustc

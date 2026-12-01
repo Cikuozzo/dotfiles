@@ -7,6 +7,10 @@
 
   home.packages = with pkgs; [
     firefox
+    kicad
+    freecad
+    openscad
+    emacs
   ];
 
   programs.home-manager.enable = true;
