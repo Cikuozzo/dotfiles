@@ -9,6 +9,7 @@
     gcc
     gnupg
     pinentry-qt
+    usbutils
 
     # Toolchain Rust
     rustc

@@ -12,6 +12,7 @@
       ./modules/pipewire.nix
       ./modules/packages.nix
       ./modules/connectivity.nix
+      ./modules/dwa-171revC.nix
     ];
 
   # Use the systemd-boot EFI boot loader.
