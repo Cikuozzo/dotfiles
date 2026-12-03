@@ -10,8 +10,16 @@
     kicad
     freecad
     openscad
-    emacs
+    emacs-pgtk
+    gimp
+    krita
+    obs-studio
+    steam
+    discord
+    xivlauncher
+    localsend
   ];
 
   programs.home-manager.enable = true;
 }
+

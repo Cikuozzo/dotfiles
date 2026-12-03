@@ -14,11 +14,8 @@
       ./modules/connectivity.nix
       ./modules/nvidia.nix
       ./modules/boot.nix
+      ./modules/swap.nix
     ];
-
-  # Use the systemd-boot EFI boot loader.
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
 
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
@@ -68,6 +65,21 @@
   enable = true;
   pinentryPackage = pkgs.pinentry-qt;
   };
+
+  # AppImage
+  programs.appimage.enable = true;
+  programs.appimage.binfmt = true;
+
+  #Cleanup
+  nix.gc = {
+  automatic = true;
+  dates = "weekly";
+  options = "--delete-older-than 14d";
+  };
+
+  #Store Hard-Linking
+  nix.settings.auto-optimise-store = true;
+
 
   # Enable the OpenSSH daemon.
   # services.openssh.enable = true;
