@@ -12,6 +12,8 @@
       ./modules/pipewire.nix
       ./modules/packages.nix
       ./modules/connectivity.nix
+      ./modules/nvidia.nix
+      ./modules/boot.nix
     ];
 
   # Use the systemd-boot EFI boot loader.

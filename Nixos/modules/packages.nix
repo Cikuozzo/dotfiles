@@ -9,6 +9,7 @@
     gcc
     gnupg
     pinentry-qt
+    fastfetch
 
     # Toolchain Rust
     rustc
