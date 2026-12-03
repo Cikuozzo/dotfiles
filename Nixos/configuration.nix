@@ -7,25 +7,24 @@
 {
   imports =
     [ # Include the results of the hardware scan.
-      /etc/nixos/hardware-configuration.nix
-      ./modules/packages.nix
+      ./hardware-configuration.nix
+      ./modules/kde.nix
       ./modules/pipewire.nix
-      ./modules/nvidia.nix
-      ./modules/xfce.nix
-      ./modules/swap.nix
+      ./modules/packages.nix
+      ./modules/connectivity.nix
     ];
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
-  boot.loader.systemd-boot.edk2-uefi-shell.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.systemd-boot.configurationLimit = 10;
+
+  # Use latest kernel.
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  #Flakes
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
   networking.hostName = "darkstar"; # Define your hostname.
-  # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
-
-  # Enable networking
-  networking.networkmanager.enable = true;
 
   # Set your time zone.
   time.timeZone = "Europe/Rome";
@@ -45,14 +44,11 @@
     LC_TIME = "it_IT.UTF-8";
   };
 
-  # Configure keymap in X11
-  services.xserver.xkb = {
-    layout = "us";
-    variant = "intl";
-  };
-
   # Configure console keymap
   console.keyMap = "us-acentos";
+
+  # Enable CUPS to print documents.
+  services.printing.enable = true;
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users."rocco" = {
@@ -63,26 +59,16 @@
     ];
   };
 
-  # AppImage
-  programs.appimage.enable = true;
-  programs.appimage.binfmt = true;
+  # Allow unfree packages
+  nixpkgs.config.allowUnfree = true;
 
-  #Cleanup
-  nix.gc = {
-  automatic = true;
-  dates = "weekly";
-  options = "--delete-older-than 14d";
+  programs.gnupg.agent = {
+  enable = true;
+  pinentryPackage = pkgs.pinentry-qt;
   };
 
-  #Store Hard-Linking
-  nix.settings.auto-optimise-store = true;
-
-  # List packages installed in system profile.
-  # You can use https://search.nixos.org/ to find more packages (and options).
-  # environment.systemPackages = with pkgs; [
-  #   vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
-  #   wget
-  # ];
+  # Enable the OpenSSH daemon.
+  # services.openssh.enable = true;
 
   # Copy the NixOS configuration file and link it from the resulting system
   # (/run/current-system/configuration.nix). This is useful in case you
@@ -106,6 +92,6 @@
   # and migrated your data accordingly.
   #
   # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
-  system.stateVersion = "26.05"; # Did you read the comment?
+  system.stateVersion = "26.11"; # Did you read the comment?
 
 }

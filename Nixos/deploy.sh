@@ -1,19 +1,45 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-set -e
+# Directory sorgente del flake (risolve automaticamente il percorso dello script)
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
-NIXOS_DOTFILES="/home/rocco/Documenti/Github/dotfiles/Nixos"
+# Associazione: "file_nel_repo:percorso_destinazione"
+LINKS=(
+  "configuration.nix:/etc/nixos/configuration.nix"
+  "flake.nix:/etc/nixos/flake.nix"
+  "flake.lock:/etc/nixos/flake.lock"
+  # Esempio per home.nix se lo vuoi linkare anche altrove:
+  # "home.nix:/home/rocco/.config/home-manager/home.nix"
+)
 
-echo "Deploying NixOS e Home Manager..."
+link_item() {
+  local src_rel="$1"
+  local dst="$2"
+  local src="$SCRIPT_DIR/$src_rel"
+  local dst_dir
+  dst_dir="$(dirname -- "$dst")"
 
-echo "Updating configuration.nix..."
-sudo rm -f /etc/nixos/configuration.nix
-sudo ln -s "$NIXOS_DOTFILES/configuration.nix" /etc/nixos/configuration.nix
+  if [[ ! -e "$src" && ! -L "$src" ]]; then
+    echo "[SKIP] Sorgente mancante: $src"
+    return 0
+  fi
 
-echo "Creating modules symlink..."
-sudo ln -sfn "$NIXOS_DOTFILES/modules" /etc/nixos/modules
+  sudo mkdir -p -- "$dst_dir"
 
-echo "Creating home-manager symlink..."
-ln -sfn "$NIXOS_DOTFILES/home-manager" "$HOME/.config/home-manager"
+  # Se esiste già un file o una directory reale (non un symlink), fa un backup
+  if [[ -e "$dst" && ! -L "$dst" ]]; then
+    local backup="${dst}.bak.$(date +%Y%m%d%H%M%S)"
+    echo "[BACKUP] $dst -> $backup"
+    sudo mv -- "$dst" "$backup"
+  fi
 
-echo "Dotfiles deploy done."
+  sudo ln -sfn -- "$src" "$dst"
+  echo "[OK] $dst -> $src"
+}
+
+for entry in "${LINKS[@]}"; do
+  src_rel="${entry%%:*}"
+  dst="${entry#*:}"
+  link_item "$src_rel" "$dst"
+done
