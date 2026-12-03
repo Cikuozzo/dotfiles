@@ -18,8 +18,8 @@
     discord
     xivlauncher
     localsend
+    obsidian
   ];
 
   programs.home-manager.enable = true;
 }
-
