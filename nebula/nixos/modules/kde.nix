@@ -27,6 +27,7 @@
     bluedevil
     kolourpaint
     kdenlive
+    kcalc
   ];
 
 }

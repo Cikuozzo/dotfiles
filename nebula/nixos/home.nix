@@ -12,6 +12,9 @@
     openscad
     emacs
     obsidian
+    obs-studio
+    octave
+    
   ];
 
   programs.home-manager.enable = true;
