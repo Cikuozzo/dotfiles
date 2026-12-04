@@ -19,6 +19,7 @@
     xivlauncher
     localsend
     obsidian
+    octaveFull
   ];
 
   programs.home-manager.enable = true;

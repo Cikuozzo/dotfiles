@@ -17,12 +17,6 @@
     ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0bda", ATTR{idProduct}=="1a2b", RUN+="${pkgs.usb-modeswitch}/bin/usb_modeswitch -K -v 0bda -p 1a2b"
   '';
 
-  environment.systemPackages = with pkgs; [
-    usb-modeswitch
-    iw
-    usbutils
-  ];
-
   # Configura NetworkManager disattivando powersave e randomizzazione MAC in scansione
   networking.networkmanager = {
     enable = lib.mkDefault true;

@@ -32,10 +32,4 @@
     NVD_BACKEND = "direct";
     MOZ_DISABLE_RDD_SANDBOX = "1"; # Firefox con VA-API
   };
-
-  # Strumenti di verifica: `clinfo` (OpenCL), `vainfo` (VA-API)
-  environment.systemPackages = with pkgs; [
-    clinfo
-    libva-utils
-  ];
 }
