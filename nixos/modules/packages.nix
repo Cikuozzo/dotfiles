@@ -20,6 +20,9 @@
     papirus-icon-theme
     kile
     texliveFull
+    efibootmgr
+    usbutils
+    pciutils
 
     # Toolchain Rust
     rustc

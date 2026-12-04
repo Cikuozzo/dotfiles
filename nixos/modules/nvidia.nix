@@ -1,31 +1,41 @@
 # nvidia.nix
 
-{config, lib, pkgs, ...}:
+{ config, pkgs, ... }:
 
 {
+  # Serve anche per Wayland, nonostante il nome
+  services.xserver.videoDrivers = [ "nvidia" ];
 
-    nixpkgs.config.allowUnfreePredicate = pkg:
-        builtins.elem (lib.getName pkg) [
-        "nvidia-x11"
-        "nvidia-settings"
-        "nvidia-persistenced"
-        ];
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true; # Steam, Wine, ecc.
 
+    # Decodifica video hardware (VA-API -> NVDEC)
+    extraPackages = with pkgs; [
+      nvidia-vaapi-driver
+    ];
+  };
 
-    services.xserver.videoDrivers = [ "nvidia" ];
+  hardware.nvidia = {
+    # La 4060 (Ada) usa i moduli kernel open
+    open = true;
 
-    hardware.graphics = {
-        enable = true;
-        enable32Bit = true;
-    };
+    modesetting.enable = true; # necessario per Wayland
+    powerManagement.enable = false;
+    nvidiaSettings = true;
 
-    hardware.nvidia = {
-        open = true;
+    package = config.boot.kernelPackages.nvidiaPackages.stable;
+  };
 
-        modesetting.enable = true;
-        powerManagement.enable = false;
-        nvidiaSettings = true;
+  environment.sessionVariables = {
+    LIBVA_DRIVER_NAME = "nvidia";
+    NVD_BACKEND = "direct";
+    MOZ_DISABLE_RDD_SANDBOX = "1"; # Firefox con VA-API
+  };
 
-        package = config.boot.kernelPackages.nvidiaPackages.stable;
-    };
+  # Strumenti di verifica: `clinfo` (OpenCL), `vainfo` (VA-API)
+  environment.systemPackages = with pkgs; [
+    clinfo
+    libva-utils
+  ];
 }
