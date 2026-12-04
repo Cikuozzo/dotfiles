@@ -15,6 +15,7 @@
       ./modules/nvidia.nix
       ./modules/boot.nix
       ./modules/swap.nix
+      ./modules/dwa-171revC.nix
     ];
 
   # Use latest kernel.
