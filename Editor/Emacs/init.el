@@ -203,3 +203,7 @@
   (org-roam-db-autosync-mode 1))
 
 (use-package auctex)
+
+;;; Nix
+(use-package nix-mode
+  :mode "\\.nix\\'")
