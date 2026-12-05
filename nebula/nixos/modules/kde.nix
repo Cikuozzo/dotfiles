@@ -27,7 +27,8 @@
     bluedevil
     kolourpaint
     kdenlive
-    kcalc
   ];
+
+  programs.kde-pim.enable = false;
 
 }

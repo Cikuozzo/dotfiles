@@ -1,6 +1,8 @@
 { config, pkgs, ... }:
 
 {
+  networking.hostName = "darkstar";
+
   # Rete e Wi-Fi
   networking.networkmanager.enable = true;
 
@@ -9,5 +11,4 @@
     enable = true;
     powerOnBoot = true;
   };
-
 }

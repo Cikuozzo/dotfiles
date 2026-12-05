@@ -20,6 +20,7 @@
       ./modules/hardware.nix
       ./modules/locale.nix
       ./modules/user.nix
+      ./modules/zsh.nix
     ];
 
   # Use latest kernel.

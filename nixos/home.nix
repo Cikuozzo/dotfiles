@@ -20,6 +20,8 @@
     localsend
     obsidian
     octaveFull
+    qbittorrent
+    ladybird
   ];
 
   programs.home-manager.enable = true;
