@@ -18,7 +18,6 @@
     gnupg
     pinentry-qt
     fastfetch
-    power-profiles-daemon
     papirus-icon-theme
     kile
     texliveFull
@@ -32,13 +31,8 @@
     clippy
     rustfmt
 
-    # Strumenti di verifica GPU: `clinfo` (OpenCL), `vainfo` (VA-API)
-    clinfo
+    # Verifica della decodifica video hardware: `vainfo` (VA-API)
     libva-utils
-
-    # Wi-Fi USB (D-Link DWA-171 Rev C)
-    usb-modeswitch
-    iw
   ];
 
   # GnuPG agent con pinentry grafico per KDE
@@ -51,5 +45,14 @@
   programs.appimage = {
     enable = true;
     binfmt = true;
+  };
+
+  # Steam (con librerie a 32 bit, regole udev per i controller, ecc.)
+  programs.steam.enable = true;
+
+  # LocalSend con la porta del firewall aperta (altrimenti non riceve file)
+  programs.localsend = {
+    enable = true;
+    openFirewall = true;
   };
 }

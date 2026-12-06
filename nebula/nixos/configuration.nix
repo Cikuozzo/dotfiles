@@ -12,19 +12,14 @@
       ./modules/pipewire.nix
       ./modules/packages.nix
       ./modules/connectivity.nix
-      ./modules/nvidia.nix
       ./modules/boot.nix
-      ./modules/swap.nix
-      ./modules/dwa-171revC.nix
-      ./modules/nix.nix
       ./modules/hardware.nix
+      ./modules/swap.nix
+      ./modules/nix.nix
       ./modules/locale.nix
       ./modules/user.nix
       ./modules/zsh.nix
     ];
-
-  # Use latest kernel.
-  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   # Enable the OpenSSH daemon.
   # services.openssh.enable = true;

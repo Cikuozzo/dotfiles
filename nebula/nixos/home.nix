@@ -14,10 +14,7 @@
     gimp
     krita
     obs-studio
-    steam
     discord
-    xivlauncher
-    localsend
     obsidian
     octaveFull
     qbittorrent

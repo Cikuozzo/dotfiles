@@ -1,7 +1,7 @@
 { config, pkgs, ... }:
 
 {
-  networking.hostName = "darkstar";
+  networking.hostName = "nebula";
 
   # Rete e Wi-Fi
   networking.networkmanager.enable = true;
