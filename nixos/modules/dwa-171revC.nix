@@ -1,4 +1,4 @@
-{ config, pkgs, lib, ... }:
+{ pkgs, ... }:
 
 {
   # Disabilita il deep link power saving sul driver rtw88 (RTL8811CU / D-Link DWA-171 Rev C)
@@ -19,7 +19,6 @@
 
   # Configura NetworkManager disattivando powersave e randomizzazione MAC in scansione
   networking.networkmanager = {
-    enable = lib.mkDefault true;
     wifi.powersave = false;
     wifi.scanRandMacAddress = false;
   };

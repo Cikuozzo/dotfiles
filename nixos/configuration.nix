@@ -21,10 +21,8 @@
       ./modules/locale.nix
       ./modules/user.nix
       ./modules/zsh.nix
+      ./modules/gaming.nix
     ];
-
-  # Use latest kernel.
-  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   # Enable the OpenSSH daemon.
   # services.openssh.enable = true;

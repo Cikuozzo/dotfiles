@@ -8,9 +8,6 @@
     variant = "intl";
   };
 
-  # Supporto touchpad / input libinput
-  services.libinput.enable = true;
-
   # KDE Plasma 6 e Plasma Login Manager
   services.desktopManager.plasma6.enable = true;
   services.displayManager.plasma-login-manager.enable = true;

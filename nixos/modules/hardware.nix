@@ -3,10 +3,8 @@
 { ... }:
 
 {
-  # Microcode AMD (Ryzen 5 5600): correzioni di sicurezza e stabilità della CPU
-  hardware.cpu.amd.updateMicrocode = true;
-
   # Firmware non libero ma redistribuibile (Wi-Fi, Bluetooth, GPU, ecc.)
+  # Abilita anche il microcode AMD, impostato in hardware-configuration.nix
   hardware.enableRedistributableFirmware = true;
 
   # TRIM periodico (settimanale) per l'SSD

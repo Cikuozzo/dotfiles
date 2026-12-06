@@ -18,7 +18,6 @@
     gnupg
     pinentry-qt
     fastfetch
-    power-profiles-daemon
     papirus-icon-theme
     kile
     texliveFull
@@ -52,4 +51,5 @@
     enable = true;
     binfmt = true;
   };
+
 }
