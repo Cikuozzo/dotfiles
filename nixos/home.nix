@@ -21,6 +21,10 @@
     octaveFull
     qbittorrent
     ladybird
+    prismlauncher
+    deadlock-mod-manager
+    wireshark
+    nmap
   ];
 
   programs.home-manager.enable = true;
