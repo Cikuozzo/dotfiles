@@ -134,6 +134,13 @@
 (use-package indent-bars
   :hook (prog-mode . indent-bars-mode))
 
+;;; Origami (code folding)
+(use-package origami
+  :hook (prog-mode . origami-mode)
+  :bind (:map origami-mode-map
+              ("C-c f" . origami-toggle-node)
+              ("C-c F" . origami-toggle-all-nodes)))
+
 (use-package ace-window
   :bind ("C-x o" . ace-window))
 
@@ -184,7 +191,7 @@
   (org-startup-with-inline-images t)
   (org-hide-emphasis-markers t)
   (org-return-follows-link t)
-  (org-startup-with-latex-preview t)           ; formule renderizzate all'apertura
+  (org-startup-with-latex-preview t)
   (org-preview-latex-default-process 'dvisvgm) ; anteprime SVG nitide
   :config
   (plist-put org-format-latex-options :scale 1.5))

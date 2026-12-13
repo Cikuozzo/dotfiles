@@ -25,6 +25,8 @@
     deadlock-mod-manager
     wireshark
     nmap
+    bitwarden-desktop
+    telegram-desktop
   ];
 
   programs.home-manager.enable = true;
