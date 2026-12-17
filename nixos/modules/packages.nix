@@ -24,6 +24,7 @@
     efibootmgr
     usbutils
     pciutils
+    alsa-utils
 
     # Toolchain Rust
     rustc

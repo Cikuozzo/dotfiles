@@ -14,7 +14,7 @@
     gimp
     krita
     obs-studio
-    discord
+    vesktop
     xivlauncher
     localsend
     obsidian
@@ -27,7 +27,7 @@
     nmap
     bitwarden-desktop
     telegram-desktop
-  ];
+ ];
 
   programs.home-manager.enable = true;
 }
