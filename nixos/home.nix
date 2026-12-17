@@ -27,6 +27,7 @@
     nmap
     bitwarden-desktop
     telegram-desktop
+    neovim
  ];
 
   programs.home-manager.enable = true;
