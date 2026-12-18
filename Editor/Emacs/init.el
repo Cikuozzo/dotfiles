@@ -44,7 +44,8 @@
 (global-display-line-numbers-mode 1)
 (global-whitespace-mode 1)
 (with-eval-after-load 'whitespace
-  (setq whitespace-style (remove 'newline-mark whitespace-style)))
+  (setq whitespace-style (remove 'newline-mark whitespace-style))
+  (setq whitespace-style (remove 'lines whitespace-style)))
 
 ;;; Theme
 (use-package solarized-theme
@@ -77,6 +78,11 @@
   :ensure nil
   :bind ("C-x d" . dired-jump))
 
+(use-package wdired
+  :ensure nil
+  :custom
+  (wdired-allow-to-change-permissions t) ; modifica anche i permessi (rwx)
+  (wdired-create-parent-directories t))  ; crea le cartelle mancanti se sposti un file
 
 ;;; Rainbow delimiters
 (use-package rainbow-delimiters
@@ -134,12 +140,13 @@
 (use-package indent-bars
   :hook (prog-mode . indent-bars-mode))
 
-;;; Origami (code folding)
-(use-package origami
-  :hook (prog-mode . origami-mode)
-  :bind (:map origami-mode-map
-              ("C-c f" . origami-toggle-node)
-              ("C-c F" . origami-toggle-all-nodes)))
+;;; Treesit-fold (code folding basato su tree-sitter)
+(use-package treesit-fold
+  :hook (prog-mode . treesit-fold-mode)
+  :bind (:map treesit-fold-mode-map
+              ("C-c f" . treesit-fold-toggle)
+              ("C-c F" . treesit-fold-close-all)
+              ("C-c M-f" . treesit-fold-open-all)))
 
 (use-package ace-window
   :bind ("C-x o" . ace-window))

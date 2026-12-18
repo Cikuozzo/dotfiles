@@ -25,6 +25,7 @@
     usbutils
     pciutils
     alsa-utils
+    gnumake
 
     # Toolchain Rust
     rustc
