@@ -24,6 +24,8 @@
     efibootmgr
     usbutils
     pciutils
+    alsa-utils
+    gnumake
 
     # Toolchain Rust
     rustc
@@ -31,8 +33,13 @@
     clippy
     rustfmt
 
-    # Verifica della decodifica video hardware: `vainfo` (VA-API)
+    # Strumenti di verifica GPU: `clinfo` (OpenCL), `vainfo` (VA-API)
+    clinfo
     libva-utils
+
+    # Wi-Fi USB (D-Link DWA-171 Rev C)
+    usb-modeswitch
+    iw
   ];
 
   # GnuPG agent con pinentry grafico per KDE
@@ -47,12 +54,4 @@
     binfmt = true;
   };
 
-  # Steam (con librerie a 32 bit, regole udev per i controller, ecc.)
-  programs.steam.enable = true;
-
-  # LocalSend con la porta del firewall aperta (altrimenti non riceve file)
-  programs.localsend = {
-    enable = true;
-    openFirewall = true;
-  };
 }
