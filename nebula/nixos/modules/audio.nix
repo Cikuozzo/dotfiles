@@ -20,19 +20,4 @@
   # EasyEffects ha bisogno di dconf per salvare le impostazioni
   programs.dconf.enable = true;
 
-  environment.systemPackages = with pkgs; [
-    easyeffects
-  ];
-
-  # Avvio automatico di EasyEffects in background al login
-  systemd.user.services.easyeffects = {
-    description = "EasyEffects";
-    wantedBy = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    after = [ "pipewire.service" "wireplumber.service" ];
-    serviceConfig = {
-      ExecStart = "${pkgs.easyeffects}/bin/easyeffects --gapplication-service";
-      Restart = "on-failure";
-    };
-  };
 }

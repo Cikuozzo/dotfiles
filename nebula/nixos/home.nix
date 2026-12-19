@@ -11,15 +11,19 @@
     freecad
     openscad
     emacs-pgtk
-    gimp
-    krita
-    obs-studio
-    discord
+    vesktop
+    localsend
     obsidian
     octaveFull
     qbittorrent
     ladybird
-  ];
+    prismlauncher
+    wireshark
+    nmap
+    bitwarden-desktop
+    telegram-desktop
+    neovim
+ ];
 
   programs.home-manager.enable = true;
 }

@@ -9,7 +9,7 @@
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
       ./modules/kde.nix
-      ./modules/pipewire.nix
+      ./modules/audio.nix
       ./modules/packages.nix
       ./modules/connectivity.nix
       ./modules/boot.nix
