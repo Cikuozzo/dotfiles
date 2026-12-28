@@ -9,11 +9,18 @@
 (deflisten bt_device :initial "" "while :; do bluetoothctl devices Connected | cut -d' ' -f3- | head -n1; sleep 5; done")
 (deflisten nf_dnd :initial "false" "while :; do makoctl mode | grep -q dnd && echo true || echo false; sleep 1; done")
 
+;; Elenco dispositivi Bluetooth (JSON)
+(defpoll bt_devices :interval "5s" :initial "[]" "$HOME/.config/eww/scripts/bt-devices.sh")
+
+;; Stato radio Wi-Fi e elenco reti (JSON)
+(defpoll wifi_enabled :interval "3s" :initial "true" "nmcli radio wifi | grep -q 'enabled' && echo true || echo false")
+(defpoll wifi_networks :interval "5s" :initial "[]" "$HOME/.config/eww/scripts/wifi-networks.sh")
+
 ;; Storico notifiche (makoctl history → JSON, formattato con jq)
 (defpoll notif_history :interval "2s" :initial "" "makoctl history 2>/dev/null | jq -r '.[] | \"\\(.app_name): \\(.summary)\\n\\(.body)\\n---\"' | head -c 4000")
 
 ;; Info batteria formattate tramite script esterno
-(defpoll battery_info :interval "30s" :initial "" "$HOME/.config/eww/battery.sh")
+(defpoll battery_info :interval "30s" :initial "" "$HOME/.config/eww/scripts/battery.sh")
 
 (defwindow bar
   :monitor 0
@@ -39,10 +46,10 @@
         (box :spacing 4 :space-evenly false
           (label :text "󰁹")
           (label :text "${EWW_BATTERY.BAT0.capacity}%")))
-      ;; Rete — click per aprire nmtui in foot (in background per evitare il timeout)
+      ;; Rete — click per aprire il popup Wi-Fi
       (button
         :class "module"
-        :onclick "foot nmtui &"
+        :onclick "eww open --toggle wifi"
         (box :spacing 4 :space-evenly false
           (label :text "󰖩")
           (label :text "${network}")))
@@ -60,10 +67,10 @@
         (box :class "module" :spacing 4 :space-evenly false
           (label :text "󰃟")
           (label :text "${brightness}%")))
-      ;; Bluetooth
+      ;; Bluetooth — click per aprire il popup dispositivi
       (button
         :class "bluetooth"
-        :onclick "bluetoothctl power ${bt_powered == 'true' ? 'off' : 'on'}"
+        :onclick "eww open --toggle bluetooth"
         (box :class "module" :spacing 4 :space-evenly false
           (label :text "${bt_powered == 'true' ? '󰂯' : '󰂲'}")
           (label :text "${bt_powered == 'true' ? (bt_device != '' ? bt_device : 'on') : 'off'}")))
@@ -124,3 +131,55 @@
   (box :class "battery-box" :orientation "v" :space-evenly false :halign "fill" :spacing 10 :vexpand true :hexpand true :style "padding: 12px;"
     (label :class "battery-title" :style "font-size: 16px; padding: 6px;" :text "Batteria")
     (label :class "battery-content" :wrap true :style "font-size: 15px; padding: 10px; line-height: 1.5;" :text "${battery_info}")))
+
+;; ---------- POPUP BLUETOOTH ----------
+(defwindow bluetooth
+  :monitor 0
+  :geometry (geometry :x "-4px" :y "0px" :width "340px" :height "400px" :anchor "top right")
+  :stacking "overlay"
+  :exclusive false
+  (box :class "powermenu-box" :orientation "v" :space-evenly false :spacing 10 :vexpand true :hexpand true :style "padding: 12px;"
+    (label :class "battery-title" :style "font-size: 16px; padding: 6px;" :text "Dispositivi Bluetooth")
+    (box :orientation "h" :spacing 8 :space-evenly false :hexpand true
+      (button :class "powermenu-item" :hexpand true :style "padding: 10px; font-size: 14px;"
+        :onclick "sh -c 'bluetoothctl power ${bt_powered == 'true' ? 'off' : 'on'}; sleep 1; eww poll bt_devices' >/dev/null 2>&1 &"
+        (label :text "${bt_powered == 'true' ? 'Disattiva' : 'Attiva'}"))
+      (button :class "powermenu-item" :hexpand true :style "padding: 10px; font-size: 14px;"
+        :onclick "sh -c 'bluetoothctl --timeout 8 scan on >/dev/null 2>&1; eww poll bt_devices' &"
+        (label :text "Scansiona")))
+    (scroll :vexpand true :hexpand true :style "min-height: 280px;"
+      (box :orientation "v" :spacing 6 :hexpand true
+        (for device in bt_devices
+          (button :class "powermenu-item" :hexpand true :style "padding: 10px; font-size: 14px;"
+            :onclick "sh -c 'bluetoothctl ${device.connected ? 'disconnect' : 'connect'} ${device.mac} >/dev/null 2>&1; sleep 1; eww poll bt_devices' &"
+            (box :orientation "h" :space-evenly false :hexpand true
+              (label :text "${device.name}")
+              (label :halign "end" :hexpand true :text "${device.connected ? '✓' : ''}"))))))))
+
+;; ---------- POPUP WIFI ----------
+(defwindow wifi
+  :monitor 0
+  :geometry (geometry :x "-4px" :y "0px" :width "340px" :height "440px" :anchor "top right")
+  :stacking "overlay"
+  :exclusive false
+  (box :class "powermenu-box" :orientation "v" :space-evenly false :spacing 10 :vexpand true :hexpand true :style "padding: 12px;"
+    (label :class "battery-title" :style "font-size: 16px; padding: 6px;" :text "Reti Wi-Fi")
+    (box :orientation "h" :spacing 8 :space-evenly false :hexpand true
+      (button :class "powermenu-item" :hexpand true :style "padding: 10px; font-size: 14px;"
+        :onclick "sh -c 'nmcli radio wifi ${wifi_enabled == 'true' ? 'off' : 'on'}; sleep 1; eww poll wifi_enabled; eww poll wifi_networks' >/dev/null 2>&1 &"
+        (label :text "${wifi_enabled == 'true' ? 'Disattiva' : 'Attiva'}"))
+      (button :class "powermenu-item" :hexpand true :style "padding: 10px; font-size: 14px;"
+        :onclick "sh -c 'nmcli device wifi rescan >/dev/null 2>&1; sleep 2; eww poll wifi_networks' &"
+        (label :text "Scansiona"))
+      (button :class "powermenu-item" :hexpand true :style "padding: 10px; font-size: 14px;"
+        :onclick "foot nmtui &"
+        (label :text "Avanzate")))
+    (scroll :vexpand true :hexpand true :style "min-height: 300px;"
+      (box :orientation "v" :spacing 6 :hexpand true
+        (for net in wifi_networks
+          (button :class "powermenu-item" :hexpand true :style "padding: 10px; font-size: 14px;"
+            :onclick "sh -c '$HOME/.config/eww/scripts/wifi-connect.sh \"${net.ssid}\" &'"
+            (box :orientation "h" :space-evenly false :hexpand true :spacing 6
+              (label :text "${net.ssid}")
+              (label :text "${net.security != '' ? '󰌾' : ''}")
+              (label :halign "end" :hexpand true :text "${net.active ? '✓' : ''}"))))))))
