@@ -7,7 +7,10 @@
   fonts.packages = with pkgs; [
     noto-fonts-cjk-sans
     noto-fonts-cjk-serif
-];
+    noto-fonts
+    noto-fonts-color-emoji
+    nerd-fonts.jetbrains-mono
+  ];
 
   environment.systemPackages = with pkgs; [
     tree

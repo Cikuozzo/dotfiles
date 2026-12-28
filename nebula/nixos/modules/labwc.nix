@@ -2,7 +2,7 @@
 {
   programs.labwc.enable = true;
 
-  # Login grafico (configura greetd da sé)
+  # Login grafico (config greetd da sé)
   services.displayManager.regreet.enable = true;
   
   security.polkit.enable = true;
@@ -34,12 +34,28 @@
   # Schermata di login
   services.displayManager.regreet.settings.GTK.application_prefer_dark_theme = true;
 
+  # === eww: daemon avviato con la sessione grafica ===
+  systemd.user.services.eww = {
+    enable = true;
+    description = "Eww daemon";
+    after = [ "graphical-session.target" ];
+    wantedBy = [ "graphical-session.target" ];
+    serviceConfig = {
+      Type = "simple";
+      ExecStart = "${pkgs.eww}/bin/eww daemon --no-daemonize";
+      Restart = "on-failure";
+    };
+  };
+
   environment.systemPackages = with pkgs; [
-    sfwbar            # barra con menu, taskbar e tray
-    python3           # per alcuni widget di sfwbar
+    foot
+    eww               # barra/widget (supporta Wayland)
     ghostty           # terminale
     pcmanfm           # file manager
     mako              # notifiche
+    bluez
+    jq
+    upower
     swaybg            # sfondo
     swaylock swayidle # blocco schermo
     grim

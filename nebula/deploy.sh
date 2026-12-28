@@ -6,7 +6,7 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 mkdir -p "$config"
 
-for name in labwc sfwbar; do
+for name in labwc eww; do
     src="$repo/$name"
     dest="$config/$name"
 
