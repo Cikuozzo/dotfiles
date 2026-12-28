@@ -1,0 +1,126 @@
+(defpoll time :interval "1s" "date '+%H:%M:%S'")
+(defpoll date :interval "60s" "date '+%d/%M/%Y'")
+(defpoll network :interval "10s" "nmcli -t -f NAME connection show --active | head -n1")
+(defpoll volume :interval "2s" :initial "0" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print $2 * 100}'")
+(defpoll muted :interval "2s" :initial "false" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo true || echo false")
+(defpoll brightness :interval "2s" :initial "50" "m=$(brightnessctl max 2>/dev/null || echo 1); echo $(( $(brightnessctl get 2>/dev/null || echo 0) * 100 / m ))")
+
+(deflisten bt_powered :initial "false" "while :; do bluetoothctl show | grep -q 'Powered: yes' && echo true || echo false; sleep 5; done")
+(deflisten bt_device :initial "" "while :; do bluetoothctl devices Connected | cut -d' ' -f3- | head -n1; sleep 5; done")
+(deflisten nf_dnd :initial "false" "while :; do makoctl mode | grep -q dnd && echo true || echo false; sleep 1; done")
+
+;; Storico notifiche (makoctl history → JSON, formattato con jq)
+(defpoll notif_history :interval "2s" :initial "" "makoctl history 2>/dev/null | jq -r '.[] | \"\\(.app_name): \\(.summary)\\n\\(.body)\\n---\"' | head -c 4000")
+
+;; Info batteria formattate tramite script esterno
+(defpoll battery_info :interval "30s" :initial "" "$HOME/.config/eww/battery.sh")
+
+(defwindow bar
+  :monitor 0
+  :geometry (geometry :x "0%" :y "0px" :width "100%" :height "30px" :anchor "top center")
+  :stacking "fg"
+  :exclusive true
+  (centerbox :orientation "h"
+    (box :halign "start" :spacing 8 :space-evenly false
+      (label :text "sinistra"))
+    (box :halign "center" :spacing 4 :space-evenly false
+      (button
+        :class "clock-button"
+        :onclick "eww open --toggle calendar"
+        (box :spacing 4 :space-evenly false
+          (label :text "󰃭")
+          (label :class "clock" :text "${date}  ${time}"))))
+    (box :halign "end" :spacing 8 :space-evenly false
+      ;; Batteria — click per popup dettagli
+      (button
+        :class "module"
+        :onclick "eww open --toggle battery"
+        :style "color: ${EWW_BATTERY.BAT0.capacity < 15 ? '#e06c75' : EWW_BATTERY.BAT0.capacity < 30 ? '#e5c07b' : '#ffffff'};"
+        (box :spacing 4 :space-evenly false
+          (label :text "󰁹")
+          (label :text "${EWW_BATTERY.BAT0.capacity}%")))
+      ;; Rete — click per aprire nmtui in foot (in background per evitare il timeout)
+      (button
+        :class "module"
+        :onclick "foot nmtui &"
+        (box :spacing 4 :space-evenly false
+          (label :text "󰖩")
+          (label :text "${network}")))
+      ;; Volume
+      (eventbox
+        :onscroll "if [ {} = 'up' ]; then wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+; else wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-; fi && eww poll volume"
+        :onclick "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && eww poll volume && eww poll muted"
+        (box :class "module" :spacing 4 :space-evenly false
+          (label :text "${muted == 'true' ? '󰝟' : '󰕾'}")
+          (label :text "${volume}%")))
+      ;; Luminosità
+      (eventbox
+        :onscroll "if [ {} = 'up' ]; then brightnessctl set 5%+; else brightnessctl set 5%-; fi && eww poll brightness"
+        :onclick "brightnessctl set 50%"
+        (box :class "module" :spacing 4 :space-evenly false
+          (label :text "󰃟")
+          (label :text "${brightness}%")))
+      ;; Bluetooth
+      (button
+        :class "bluetooth"
+        :onclick "bluetoothctl power ${bt_powered == 'true' ? 'off' : 'on'}"
+        (box :class "module" :spacing 4 :space-evenly false
+          (label :text "${bt_powered == 'true' ? '󰂯' : '󰂲'}")
+          (label :text "${bt_powered == 'true' ? (bt_device != '' ? bt_device : 'on') : 'off'}")))
+      ;; Notifiche — click sinistro apre centro, click destro toggla DND
+      (button
+        :class "notifications"
+        :onclick "eww open --toggle notifications"
+        :onrightclick "makoctl mode -t dnd"
+        (label :text "${nf_dnd == 'true' ? '󰂛' : '󰂚'}"))
+      ;; Systray
+      (systray :class "systray" :prepend-new true :space-evenly false)
+      ;; Power menu
+      (button
+        :class "powermenu-button"
+        :onclick "eww open --toggle powermenu"
+        (label :text "⏻")))))
+
+;; ---------- POWER MENU ----------
+(defwindow powermenu
+  :monitor 0
+  :geometry (geometry :x "-4px" :y "0px" :width "220px" :height "210px" :anchor "top right")
+  :stacking "overlay"
+  :exclusive false
+  (box :class "powermenu-box" :orientation "v" :space-evenly false :spacing 10 :vexpand true :hexpand true :style "padding: 12px;"
+    (button :class "powermenu-item" :vexpand true :style "padding: 14px; font-size: 15px;" :onclick "loginctl terminate-session $XDG_SESSION_ID"
+      (label :text "Logout"))
+    (button :class "powermenu-item" :vexpand true :style "padding: 14px; font-size: 15px;" :onclick "systemctl reboot"
+      (label :text "Riavvia"))
+    (button :class "powermenu-item" :vexpand true :style "padding: 14px; font-size: 15px;" :onclick "systemctl poweroff"
+      (label :text "Spegni"))))
+
+;; ---------- CALENDARIO ----------
+(defwindow calendar
+  :monitor 0
+  :geometry (geometry :x "50%" :y "0px" :width "380px" :height "380px" :anchor "top center")
+  :stacking "overlay"
+  :exclusive false
+  (box :class "calendar-box" :orientation "v" :space-evenly false :vexpand true :hexpand true :style "padding: 12px;"
+    (calendar :class "calendar-widget" :vexpand true :hexpand true :style "font-size: 17px; padding: 10px;")))
+
+;; ---------- POPUP NOTIFICHE ----------
+(defwindow notifications
+  :monitor 0
+  :geometry (geometry :x "50%" :y "0px" :width "440px" :height "420px" :anchor "top center")
+  :stacking "overlay"
+  :exclusive false
+  (box :class "notif-box" :orientation "v" :space-evenly false :halign "fill" :spacing 8 :vexpand true :hexpand true :style "padding: 12px;"
+    (label :class "notif-title" :style "font-size: 16px; padding: 6px;" :text "Centro notifiche")
+    (scroll :class "notif-scroll" :vexpand true :hexpand true :style "min-height: 300px; padding: 8px;"
+      (label :class "notif-content" :wrap true :style "font-size: 15px; padding: 6px;" :text "${notif_history}"))))
+
+;; ---------- POPUP BATTERIA ----------
+(defwindow battery
+  :monitor 0
+  :geometry (geometry :x "-4px" :y "0px" :width "340px" :height "240px" :anchor "top right")
+  :stacking "overlay"
+  :exclusive false
+  (box :class "battery-box" :orientation "v" :space-evenly false :halign "fill" :spacing 10 :vexpand true :hexpand true :style "padding: 12px;"
+    (label :class "battery-title" :style "font-size: 16px; padding: 6px;" :text "Batteria")
+    (label :class "battery-content" :wrap true :style "font-size: 15px; padding: 10px; line-height: 1.5;" :text "${battery_info}")))

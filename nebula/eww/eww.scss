@@ -1,0 +1,74 @@
+* {
+  font-family: "JetBrainsMono Nerd Font", "Symbols Nerd Font", monospace;
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.module {
+  background: transparent;
+  border: none;
+  padding: 0 4px;
+}
+
+.clock-button, .bluetooth, .notifications {
+  background: transparent;
+  border: none;
+  padding: 0 4px;
+}
+.clock-button:hover, .bluetooth:hover, .notifications:hover {
+  color: #e06c75;
+}
+
+.powermenu-button {
+  background-color: transparent;
+  border: none;
+  font-size: 16px;
+  padding: 0 4px;
+}
+.powermenu-button:hover { color: #e06c75; }
+
+.powermenu-box, .calendar-box, .notif-box, .battery-box {
+  background-color: #1e222a;
+  border: 1px solid #3c4048;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.powermenu-item, .notif-content, .battery-content {
+  font-size: 13px;
+  padding: 4px 8px;
+}
+
+.powermenu-item {
+  background-color: transparent;
+  border: none;
+}
+.powermenu-item:hover {
+  background-color: #2c313a;
+  border-radius: 4px;
+}
+
+.notif-title, .battery-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: #e06c75;
+}
+
+.notif-content, .battery-content {
+  color: #d0d0d0;
+}
+
+.notif-scroll {
+  background-color: #151820;
+  border-radius: 4px;
+  padding: 4px;
+}
+
+.calendar-widget {
+  color: #ffffff;
+}
+
+.systray image { margin: 0 3px; }
+.systray menu { background-color: #1e222a; border: 1px solid #3c4048; padding: 4px; }
+.systray menuitem { padding: 2px 6px; color: #ffffff; }
+.systray menuitem:hover { background-color: #2c313a; }
