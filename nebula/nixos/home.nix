@@ -12,13 +12,11 @@
     openscad
     emacs-pgtk
     vesktop
-    localsend
     obsidian
     octaveFull
     qbittorrent
     ladybird
     prismlauncher
-    wireshark
     nmap
     bitwarden-desktop
     telegram-desktop

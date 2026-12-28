@@ -24,4 +24,10 @@
 
   # Layout della tastiera nella console (TTY)
   console.keyMap = "us-acentos";
+
+  # Layout in login e sessione grafica: US internazionale con tasti muti
+  environment.sessionVariables = {
+    XKB_DEFAULT_LAYOUT = "us";
+    XKB_DEFAULT_VARIANT = "intl";
+  };
 }

@@ -10,6 +10,7 @@
 ];
 
   environment.systemPackages = with pkgs; [
+    tree
     git
     htop
     wget
@@ -42,11 +43,20 @@
     iw
   ];
 
-  # GnuPG agent con pinentry grafico per KDE
+  # GnuPG agent con pinentry grafico
   programs.gnupg.agent = {
     enable = true;
     pinentryPackage = pkgs.pinentry-qt;
   };
+
+  # Wireshark: crea il gruppo "wireshark" e permette di catturare senza root
+  programs.wireshark = {
+    enable = true;
+    package = pkgs.wireshark;
+  };
+
+  # LocalSend: installa l'app e apre la porta 53317 nel firewall
+  programs.localsend.enable = true;
 
   # AppImage
   programs.appimage = {

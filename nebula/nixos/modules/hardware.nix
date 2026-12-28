@@ -4,7 +4,7 @@
 
 {
   # Firmware non libero ma redistribuibile (Wi-Fi, Bluetooth, GPU, ecc.)
-  # Abilita anche il microcode AMD, impostato in hardware-configuration.nix
+  # Abilita anche il microcode della CPU, impostato in hardware-configuration.nix
   hardware.enableRedistributableFirmware = true;
 
   # TRIM periodico (settimanale) per l'SSD
