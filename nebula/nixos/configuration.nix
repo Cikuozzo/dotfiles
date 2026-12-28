@@ -8,7 +8,7 @@
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
-      ./modules/kde.nix
+      ./modules/labwc.nix
       ./modules/audio.nix
       ./modules/packages.nix
       ./modules/connectivity.nix
@@ -19,6 +19,7 @@
       ./modules/locale.nix
       ./modules/user.nix
       ./modules/zsh.nix
+      ./modules/gaming.nix
     ];
 
   # Enable the OpenSSH daemon.

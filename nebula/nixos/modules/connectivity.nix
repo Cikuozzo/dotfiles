@@ -1,15 +1,14 @@
 { config, pkgs, ... }:
 
 {
-  networking.hostName = "darkstar";
+  networking.hostName = "nebula";
 
-  # Rete e Wi-Fi (iwd come backend di NetworkManager)
+  # Rete e Wi-Fi
   networking.networkmanager = {
     enable = true;
-    wifi.backend = "iwd";
+    wifi.backend = "wpa_supplicant";
   };
-  networking.wireless.iwd.enable = true;
-
+  
   # Bluetooth
   hardware.bluetooth = {
     enable = true;
