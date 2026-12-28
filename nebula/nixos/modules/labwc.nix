@@ -42,7 +42,9 @@
     mako              # notifiche
     swaybg            # sfondo
     swaylock swayidle # blocco schermo
-    grim slurp        # screenshot
+    grim
+    slurp        # screenshot
+    swappy            # annotazione degli screenshot
     wl-clipboard
     brightnessctl
     pavucontrol
