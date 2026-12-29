@@ -2,7 +2,7 @@
 {
   programs.labwc.enable = true;
 
-  # Login grafico (config greetd da sé)
+  # Login grafico (configura greetd da sé)
   services.displayManager.regreet.enable = true;
   
   security.polkit.enable = true;
@@ -12,8 +12,11 @@
   services.gvfs.enable = true;
   services.udisks2.enable = true;
 
-  # Font ed emoji che prima arrivavano con KDE
-  fonts.packages = with pkgs; [ noto-fonts noto-fonts-color-emoji ];
+  # Font
+  fonts.packages = with pkgs; [ 
+    noto-fonts noto-fonts-color-emoji
+    nerd-fonts.jetbrains-mono nerd-fonts.symbols-only # icone di eww e fuzzel
+  ];
 
   # App che chiedono al sistema se usare il tema scuro (GTK4, Firefox, ecc.)
   programs.dconf = {
@@ -34,28 +37,13 @@
   # Schermata di login
   services.displayManager.regreet.settings.GTK.application_prefer_dark_theme = true;
 
-  # === eww: daemon avviato con la sessione grafica ===
-  systemd.user.services.eww = {
-    enable = true;
-    description = "Eww daemon";
-    after = [ "graphical-session.target" ];
-    wantedBy = [ "graphical-session.target" ];
-    serviceConfig = {
-      Type = "simple";
-      ExecStart = "${pkgs.eww}/bin/eww daemon --no-daemonize";
-      Restart = "on-failure";
-    };
-  };
-
   environment.systemPackages = with pkgs; [
     foot
     eww               # barra/widget (supporta Wayland)
-    ghostty           # terminale
     pcmanfm           # file manager
     mako              # notifiche
-    bluez
+    fuzzel
     jq
-    upower
     swaybg            # sfondo
     swaylock swayidle # blocco schermo
     grim

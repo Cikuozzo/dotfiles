@@ -6,13 +6,12 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 mkdir -p "$config"
 
-for name in labwc eww; do
-    src="$repo/$name"
-    dest="$config/$name"
+link() {
+    local src="$1" dest="$2" backup
 
-    if [[ ! -d "$src" ]]; then
+    if [[ ! -e "$src" ]]; then
         echo "Manca $src, salto" >&2
-        continue
+        return
     fi
 
     if [[ -L "$dest" ]]; then
@@ -25,4 +24,9 @@ for name in labwc eww; do
 
     ln -s "$src" "$dest"
     echo "$dest -> $src"
-done
+}
+
+link "$repo/labwc"  "$config/labwc"
+link "$repo/eww"    "$config/eww"
+link "$repo/fuzzel" "$config/fuzzel"
+link "$repo/mako"   "$config/mako"

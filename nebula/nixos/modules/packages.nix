@@ -30,6 +30,7 @@
     pciutils
     alsa-utils
     gnumake
+    unzip
 
     # Toolchain Rust
     rustc

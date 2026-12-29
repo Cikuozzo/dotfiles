@@ -27,7 +27,7 @@ echo "Capacità: ${cap}%"
 echo "Energia: ${now_wh} / ${full_wh} Wh (design ${design_wh} Wh)"
 echo "Potenza: ${power_w} W"
 
-if [[ "$status" == "Discharging" || "$status" == "Charging" ]] && (( power > 0 )); then
+if [[ "$status" == "Discharging" || "$status" == "Charging" ]] && (( ${power:-0} > 0 )); then
   rem=$(awk -v now="$now" -v full="$full" -v p="$power" -v st="$status" 'BEGIN{
     r = (st=="Discharging") ? now/p : (full-now)/p;
     printf "%dh %02dm", int(r), int((r-int(r))*60)

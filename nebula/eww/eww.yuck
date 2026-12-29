@@ -1,23 +1,23 @@
 (defpoll time :interval "1s" "date '+%H:%M:%S'")
-(defpoll date :interval "60s" "date '+%d/%M/%Y'")
-(defpoll network :interval "10s" "nmcli -t -f NAME connection show --active | head -n1")
+(defpoll date :interval "60s" "date '+%d/%m/%Y'")
+(defpoll network :interval "10s" "LC_ALL=C.UTF-8 nmcli -t -f TYPE,NAME connection show --active | awk -F: '/wireless|ethernet/ {print $2; exit}'")
 (defpoll volume :interval "2s" :initial "0" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print $2 * 100}'")
 (defpoll muted :interval "2s" :initial "false" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo true || echo false")
 (defpoll brightness :interval "2s" :initial "50" "m=$(brightnessctl max 2>/dev/null || echo 1); echo $(( $(brightnessctl get 2>/dev/null || echo 0) * 100 / m ))")
 
-(deflisten bt_powered :initial "false" "while :; do bluetoothctl show | grep -q 'Powered: yes' && echo true || echo false; sleep 5; done")
-(deflisten bt_device :initial "" "while :; do bluetoothctl devices Connected | cut -d' ' -f3- | head -n1; sleep 5; done")
-(deflisten nf_dnd :initial "false" "while :; do makoctl mode | grep -q dnd && echo true || echo false; sleep 1; done")
+(defpoll bt_powered :interval "5s" :initial "false" "bluetoothctl show | grep -q 'Powered: yes' && echo true || echo false")
+(defpoll bt_device :interval "5s" :initial "" "bluetoothctl devices Connected | cut -d' ' -f3- | head -n1")
+(defpoll nf_dnd :interval "1s" :initial "false" "makoctl mode | grep -q dnd && echo true || echo false")
 
 ;; Elenco dispositivi Bluetooth (JSON)
 (defpoll bt_devices :interval "5s" :initial "[]" "$HOME/.config/eww/scripts/bt-devices.sh")
 
 ;; Stato radio Wi-Fi e elenco reti (JSON)
-(defpoll wifi_enabled :interval "3s" :initial "true" "nmcli radio wifi | grep -q 'enabled' && echo true || echo false")
+(defpoll wifi_enabled :interval "3s" :initial "true" "LC_ALL=C.UTF-8 nmcli radio wifi | grep -q 'enabled' && echo true || echo false")
 (defpoll wifi_networks :interval "5s" :initial "[]" "$HOME/.config/eww/scripts/wifi-networks.sh")
 
 ;; Storico notifiche (makoctl history → JSON, formattato con jq)
-(defpoll notif_history :interval "2s" :initial "" "makoctl history 2>/dev/null | jq -r '.[] | \"\\(.app_name): \\(.summary)\\n\\(.body)\\n---\"' | head -c 4000")
+(defpoll notif_history :interval "2s" :initial "" "makoctl history -j 2>/dev/null | jq -r '.[] | \"\\(.app_name // \"\"): \\(.summary // \"\")\\n\\(.body // \"\")\\n---\"' | head -c 4000")
 
 ;; Info batteria formattate tramite script esterno
 (defpoll battery_info :interval "30s" :initial "" "$HOME/.config/eww/scripts/battery.sh")
@@ -29,7 +29,11 @@
   :exclusive true
   (centerbox :orientation "h"
     (box :halign "start" :spacing 8 :space-evenly false
-      (label :text "sinistra"))
+      ;; App launcher (fuzzel) a sinistra
+      (button
+        :class "module launcher"
+        :onclick "fuzzel &"
+        (label :text "󰀻")))
     (box :halign "center" :spacing 4 :space-evenly false
       (button
         :class "clock-button"
@@ -94,33 +98,33 @@
   :geometry (geometry :x "-4px" :y "0px" :width "220px" :height "210px" :anchor "top right")
   :stacking "overlay"
   :exclusive false
-  (box :class "powermenu-box" :orientation "v" :space-evenly false :spacing 10 :vexpand true :hexpand true :style "padding: 12px;"
-    (button :class "powermenu-item" :vexpand true :style "padding: 14px; font-size: 15px;" :onclick "loginctl terminate-session $XDG_SESSION_ID"
+  (box :class "popup-box" :orientation "v" :space-evenly false :spacing 10 :vexpand true :hexpand true
+    (button :class "powermenu-item" :vexpand true :onclick "loginctl terminate-session $XDG_SESSION_ID"
       (label :text "Logout"))
-    (button :class "powermenu-item" :vexpand true :style "padding: 14px; font-size: 15px;" :onclick "systemctl reboot"
+    (button :class "powermenu-item" :vexpand true :onclick "systemctl reboot"
       (label :text "Riavvia"))
-    (button :class "powermenu-item" :vexpand true :style "padding: 14px; font-size: 15px;" :onclick "systemctl poweroff"
+    (button :class "powermenu-item" :vexpand true :onclick "systemctl poweroff"
       (label :text "Spegni"))))
 
 ;; ---------- CALENDARIO ----------
 (defwindow calendar
   :monitor 0
-  :geometry (geometry :x "50%" :y "0px" :width "380px" :height "380px" :anchor "top center")
+  :geometry (geometry :x "0%" :y "0px" :width "380px" :height "380px" :anchor "top center")
   :stacking "overlay"
   :exclusive false
-  (box :class "calendar-box" :orientation "v" :space-evenly false :vexpand true :hexpand true :style "padding: 12px;"
-    (calendar :class "calendar-widget" :vexpand true :hexpand true :style "font-size: 17px; padding: 10px;")))
+  (box :class "calendar-box" :orientation "v" :space-evenly false :vexpand true :hexpand true
+    (calendar :class "calendar-widget" :vexpand true :hexpand true)))
 
 ;; ---------- POPUP NOTIFICHE ----------
 (defwindow notifications
   :monitor 0
-  :geometry (geometry :x "50%" :y "0px" :width "440px" :height "420px" :anchor "top center")
+  :geometry (geometry :x "0%" :y "0px" :width "440px" :height "420px" :anchor "top center")
   :stacking "overlay"
   :exclusive false
-  (box :class "notif-box" :orientation "v" :space-evenly false :halign "fill" :spacing 8 :vexpand true :hexpand true :style "padding: 12px;"
-    (label :class "notif-title" :style "font-size: 16px; padding: 6px;" :text "Centro notifiche")
-    (scroll :class "notif-scroll" :vexpand true :hexpand true :style "min-height: 300px; padding: 8px;"
-      (label :class "notif-content" :wrap true :style "font-size: 15px; padding: 6px;" :text "${notif_history}"))))
+  (box :class "notif-box" :orientation "v" :space-evenly false :halign "fill" :spacing 8 :vexpand true :hexpand true
+    (label :class "notif-title" :text "Centro notifiche")
+    (scroll :class "notif-scroll" :vexpand true :hexpand true
+      (label :class "notif-content" :wrap true :text "${notif_history}"))))
 
 ;; ---------- POPUP BATTERIA ----------
 (defwindow battery
@@ -128,9 +132,9 @@
   :geometry (geometry :x "-4px" :y "0px" :width "340px" :height "240px" :anchor "top right")
   :stacking "overlay"
   :exclusive false
-  (box :class "battery-box" :orientation "v" :space-evenly false :halign "fill" :spacing 10 :vexpand true :hexpand true :style "padding: 12px;"
-    (label :class "battery-title" :style "font-size: 16px; padding: 6px;" :text "Batteria")
-    (label :class "battery-content" :wrap true :style "font-size: 15px; padding: 10px; line-height: 1.5;" :text "${battery_info}")))
+  (box :class "battery-box" :orientation "v" :space-evenly false :halign "fill" :spacing 10 :vexpand true :hexpand true
+    (label :class "battery-title" :text "Batteria")
+    (label :class "battery-content" :wrap true :text "${battery_info}")))
 
 ;; ---------- POPUP BLUETOOTH ----------
 (defwindow bluetooth
@@ -138,19 +142,19 @@
   :geometry (geometry :x "-4px" :y "0px" :width "340px" :height "400px" :anchor "top right")
   :stacking "overlay"
   :exclusive false
-  (box :class "powermenu-box" :orientation "v" :space-evenly false :spacing 10 :vexpand true :hexpand true :style "padding: 12px;"
-    (label :class "battery-title" :style "font-size: 16px; padding: 6px;" :text "Dispositivi Bluetooth")
+  (box :class "popup-box" :orientation "v" :space-evenly false :spacing 10 :vexpand true :hexpand true
+    (label :class "battery-title" :text "Dispositivi Bluetooth")
     (box :orientation "h" :spacing 8 :space-evenly false :hexpand true
-      (button :class "powermenu-item" :hexpand true :style "padding: 10px; font-size: 14px;"
+      (button :class "powermenu-item" :hexpand true
         :onclick "sh -c 'bluetoothctl power ${bt_powered == 'true' ? 'off' : 'on'}; sleep 1; eww poll bt_devices' >/dev/null 2>&1 &"
         (label :text "${bt_powered == 'true' ? 'Disattiva' : 'Attiva'}"))
-      (button :class "powermenu-item" :hexpand true :style "padding: 10px; font-size: 14px;"
+      (button :class "powermenu-item" :hexpand true
         :onclick "sh -c 'bluetoothctl --timeout 8 scan on >/dev/null 2>&1; eww poll bt_devices' &"
         (label :text "Scansiona")))
-    (scroll :vexpand true :hexpand true :style "min-height: 280px;"
+    (scroll :vexpand true :hexpand true
       (box :orientation "v" :spacing 6 :hexpand true
         (for device in bt_devices
-          (button :class "powermenu-item" :hexpand true :style "padding: 10px; font-size: 14px;"
+          (button :class "powermenu-item" :hexpand true
             :onclick "sh -c 'bluetoothctl ${device.connected ? 'disconnect' : 'connect'} ${device.mac} >/dev/null 2>&1; sleep 1; eww poll bt_devices' &"
             (box :orientation "h" :space-evenly false :hexpand true
               (label :text "${device.name}")
@@ -162,23 +166,23 @@
   :geometry (geometry :x "-4px" :y "0px" :width "340px" :height "440px" :anchor "top right")
   :stacking "overlay"
   :exclusive false
-  (box :class "powermenu-box" :orientation "v" :space-evenly false :spacing 10 :vexpand true :hexpand true :style "padding: 12px;"
-    (label :class "battery-title" :style "font-size: 16px; padding: 6px;" :text "Reti Wi-Fi")
+  (box :class "popup-box" :orientation "v" :space-evenly false :spacing 10 :vexpand true :hexpand true
+    (label :class "battery-title" :text "Reti Wi-Fi")
     (box :orientation "h" :spacing 8 :space-evenly false :hexpand true
-      (button :class "powermenu-item" :hexpand true :style "padding: 10px; font-size: 14px;"
+      (button :class "powermenu-item" :hexpand true
         :onclick "sh -c 'nmcli radio wifi ${wifi_enabled == 'true' ? 'off' : 'on'}; sleep 1; eww poll wifi_enabled; eww poll wifi_networks' >/dev/null 2>&1 &"
         (label :text "${wifi_enabled == 'true' ? 'Disattiva' : 'Attiva'}"))
-      (button :class "powermenu-item" :hexpand true :style "padding: 10px; font-size: 14px;"
+      (button :class "powermenu-item" :hexpand true
         :onclick "sh -c 'nmcli device wifi rescan >/dev/null 2>&1; sleep 2; eww poll wifi_networks' &"
         (label :text "Scansiona"))
-      (button :class "powermenu-item" :hexpand true :style "padding: 10px; font-size: 14px;"
+      (button :class "powermenu-item" :hexpand true
         :onclick "foot nmtui &"
         (label :text "Avanzate")))
-    (scroll :vexpand true :hexpand true :style "min-height: 300px;"
+    (scroll :vexpand true :hexpand true
       (box :orientation "v" :spacing 6 :hexpand true
         (for net in wifi_networks
-          (button :class "powermenu-item" :hexpand true :style "padding: 10px; font-size: 14px;"
-            :onclick "sh -c '$HOME/.config/eww/scripts/wifi-connect.sh \"${net.ssid}\" &'"
+          (button :class "powermenu-item" :hexpand true
+            :onclick "sh -c '$HOME/.config/eww/scripts/wifi-connect.sh ${net.bssid} &'"
             (box :orientation "h" :space-evenly false :hexpand true :spacing 6
               (label :text "${net.ssid}")
               (label :text "${net.security != '' ? '󰌾' : ''}")
