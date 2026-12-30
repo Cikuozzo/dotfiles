@@ -20,6 +20,7 @@
       ./modules/user.nix
       ./modules/zsh.nix
       ./modules/gaming.nix
+      ./modules/intel.nix
     ];
 
   # Enable the OpenSSH daemon.

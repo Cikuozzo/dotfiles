@@ -78,3 +78,10 @@
 
 .popup-box scrolledwindow { min-height: 280px; }
 .launcher label { font-size: 15px; padding: 0 2px; }
+
+.profile { padding: 8px 4px; border-radius: 4px; }
+.profile.active { background-color: #e06c75; }
+.profile.active label { color: #1e222a; font-weight: bold; }
+
+.module.on label { color: #e5c07b; }
+.module.muted label { color: #e06c75; }

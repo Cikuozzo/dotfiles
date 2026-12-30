@@ -18,18 +18,42 @@
       <action name="Execute" command="sh -c 'grim - | wl-copy'" />
     </keybind>
 
-    <!-- Tasti volume (i predefiniti usano pactl) -->
+    <!-- Volume e luminosità con indicatore a schermo -->
     <keybind key="XF86AudioRaiseVolume">
-      <action name="Execute" command="wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+" />
+      <action name="Execute" command="sh -c '$HOME/.config/labwc/scripts/osd.sh volume up'" />
     </keybind>
     <keybind key="XF86AudioLowerVolume">
-      <action name="Execute" command="wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-" />
+      <action name="Execute" command="sh -c '$HOME/.config/labwc/scripts/osd.sh volume down'" />
     </keybind>
     <keybind key="XF86AudioMute">
-      <action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" />
+      <action name="Execute" command="sh -c '$HOME/.config/labwc/scripts/osd.sh volume mute'" />
+    </keybind>
+    <keybind key="XF86MonBrightnessUp">
+      <action name="Execute" command="sh -c '$HOME/.config/labwc/scripts/osd.sh brightness up'" />
+    </keybind>
+    <keybind key="XF86MonBrightnessDown">
+      <action name="Execute" command="sh -c '$HOME/.config/labwc/scripts/osd.sh brightness down'" />
     </keybind>
     <keybind key="XF86AudioMicMute">
       <action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle" />
     </keybind>
+
+    <!-- Terminale (client di foot) -->
+    <keybind key="W-Return">
+      <action name="Execute" command="footclient" />
+    </keybind>
+
+    <!-- Emacs (client del demone) -->
+    <keybind key="W-e">
+      <action name="Execute" command="emacsclient -c" />
+    </keybind>
   </keyboard>
+
+  <libinput>
+    <device category="touchpad">
+      <tap>yes</tap>
+      <naturalScroll>yes</naturalScroll>
+      <disableWhileTyping>yes</disableWhileTyping>
+    </device>
+  </libinput>
 </labwc_config>

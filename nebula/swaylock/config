@@ -1,0 +1,26 @@
+image=/home/rocco/Immagini/minimal_lightbulb.jpg
+scaling=fill
+color=1e222a
+
+indicator-radius=100
+indicator-thickness=8
+font=JetBrainsMono Nerd Font
+
+inside-color=1e222acc
+inside-ver-color=1e222acc
+inside-wrong-color=1e222acc
+inside-clear-color=1e222acc
+ring-color=3c4048
+ring-ver-color=61afef
+ring-wrong-color=e06c75
+ring-clear-color=e5c07b
+key-hl-color=e06c75
+line-color=00000000
+separator-color=00000000
+text-color=ffffff
+text-ver-color=ffffff
+text-wrong-color=e06c75
+text-clear-color=e5c07b
+
+show-failed-attempts
+ignore-empty-password

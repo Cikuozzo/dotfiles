@@ -5,6 +5,11 @@
 (defpoll muted :interval "2s" :initial "false" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo true || echo false")
 (defpoll brightness :interval "2s" :initial "50" "m=$(brightnessctl max 2>/dev/null || echo 1); echo $(( $(brightnessctl get 2>/dev/null || echo 0) * 100 / m ))")
 
+(defpoll net_type :interval "5s" :initial "none" "LC_ALL=C.UTF-8 nmcli -t -f TYPE connection show --active | grep -m1 -oE 'wireless|ethernet' || echo none")
+(defpoll mic_muted :interval "2s" :initial "false" "wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED && echo true || echo false")
+(defpoll caffeine :interval "3s" :initial "false" "$HOME/.config/eww/scripts/idle.sh status")
+(defpoll cpu_temp :interval "5s" :initial "0" "for h in /sys/class/hwmon/hwmon*; do if [ $(cat $h/name) = coretemp ]; then echo $(( $(cat $h/temp1_input) / 1000 )); fi; done")
+
 (defpoll bt_powered :interval "5s" :initial "false" "bluetoothctl show | grep -q 'Powered: yes' && echo true || echo false")
 (defpoll bt_device :interval "5s" :initial "" "bluetoothctl devices Connected | cut -d' ' -f3- | head -n1")
 (defpoll nf_dnd :interval "1s" :initial "false" "makoctl mode | grep -q dnd && echo true || echo false")
@@ -18,6 +23,9 @@
 
 ;; Storico notifiche (makoctl history → JSON, formattato con jq)
 (defpoll notif_history :interval "2s" :initial "" "makoctl history -j 2>/dev/null | jq -r '.[] | \"\\(.app_name // \"\"): \\(.summary // \"\")\\n\\(.body // \"\")\\n---\"' | head -c 4000")
+
+;; Profilo energetico attivo (power-profiles-daemon)
+(defpoll power_profile :interval "5s" :initial "balanced" "powerprofilesctl get")
 
 ;; Info batteria formattate tramite script esterno
 (defpoll battery_info :interval "30s" :initial "" "$HOME/.config/eww/scripts/battery.sh")
@@ -33,30 +41,52 @@
       (button
         :class "module launcher"
         :onclick "fuzzel &"
-        (label :text "󰀻")))
+        (label :text "󰀻"))
+      ;; Sistema: CPU, RAM, temperatura
+      (box :class "module" :spacing 8 :space-evenly false
+        (label :text "󰻠 ${round(EWW_CPU.avg, 0)}%")
+        (label :text "󰍛 ${round(EWW_RAM.used_mem_perc, 0)}%")
+        (label :text "󰔏 ${cpu_temp}°")))
     (box :halign "center" :spacing 4 :space-evenly false
       (button
         :class "clock-button"
-        :onclick "eww open --toggle calendar"
+        :onclick "$HOME/.config/eww/scripts/popup.sh calendar >/dev/null 2>&1 &"
         (box :spacing 4 :space-evenly false
           (label :text "󰃭")
           (label :class "clock" :text "${date}  ${time}"))))
     (box :halign "end" :spacing 8 :space-evenly false
+      ;; Caffeina: sospende blocco e sospensione automatici
+      (button
+        :class "module ${caffeine == 'true' ? 'on' : ''}"
+        :tooltip "Caffeina"
+        :onclick "$HOME/.config/eww/scripts/idle.sh toggle >/dev/null 2>&1 && eww poll caffeine"
+        (label :text {caffeine == "true" ? "󰅶" : "󰾪"}))
       ;; Batteria — click per popup dettagli
       (button
         :class "module"
-        :onclick "eww open --toggle battery"
+        :onclick "$HOME/.config/eww/scripts/popup.sh battery >/dev/null 2>&1 &"
         :style "color: ${EWW_BATTERY.BAT0.capacity < 15 ? '#e06c75' : EWW_BATTERY.BAT0.capacity < 30 ? '#e5c07b' : '#ffffff'};"
         (box :spacing 4 :space-evenly false
-          (label :text "󰁹")
+          (label :text {EWW_BATTERY.BAT0.status == "Charging" ? "󰂄" :
+                       EWW_BATTERY.BAT0.capacity >= 90 ? "󰁹" :
+                       EWW_BATTERY.BAT0.capacity >= 70 ? "󰂁" :
+                       EWW_BATTERY.BAT0.capacity >= 50 ? "󰁿" :
+                       EWW_BATTERY.BAT0.capacity >= 30 ? "󰁽" :
+                       EWW_BATTERY.BAT0.capacity >= 15 ? "󰁻" : "󰂃"})
           (label :text "${EWW_BATTERY.BAT0.capacity}%")))
       ;; Rete — click per aprire il popup Wi-Fi
       (button
         :class "module"
-        :onclick "eww open --toggle wifi"
+        :onclick "$HOME/.config/eww/scripts/popup.sh wifi >/dev/null 2>&1 &"
         (box :spacing 4 :space-evenly false
-          (label :text "󰖩")
-          (label :text "${network}")))
+          (label :text {net_type == "wireless" ? "󰖩" : net_type == "ethernet" ? "󰈀" : "󰖪"})
+          (label :text {net_type == "none" ? "Disconnesso" : network})))
+      ;; Microfono: click per il muto
+      (button
+        :class "module ${mic_muted == 'true' ? 'muted' : ''}"
+        :tooltip "Microfono"
+        :onclick "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle && eww poll mic_muted"
+        (label :text {mic_muted == "true" ? "󰍭" : "󰍬"}))
       ;; Volume — sinistro: pavucontrol, destro: muto, rotellina: regola
       (eventbox
         :onscroll "if [ {} = 'up' ]; then wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+; else wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-; fi && eww poll volume"
@@ -75,14 +105,14 @@
       ;; Bluetooth — click per aprire il popup dispositivi
       (button
         :class "bluetooth"
-        :onclick "eww open --toggle bluetooth"
+        :onclick "$HOME/.config/eww/scripts/popup.sh bluetooth >/dev/null 2>&1 &"
         (box :class "module" :spacing 4 :space-evenly false
           (label :text "${bt_powered == 'true' ? '󰂯' : '󰂲'}")
           (label :text "${bt_powered == 'true' ? (bt_device != '' ? bt_device : 'on') : 'off'}")))
       ;; Notifiche — click sinistro apre centro, click destro toggla DND
       (button
         :class "notifications"
-        :onclick "eww open --toggle notifications"
+        :onclick "$HOME/.config/eww/scripts/popup.sh notifications >/dev/null 2>&1 &"
         :onrightclick "makoctl mode -t dnd"
         (label :text "${nf_dnd == 'true' ? '󰂛' : '󰂚'}"))
       ;; Systray
@@ -90,16 +120,20 @@
       ;; Power menu
       (button
         :class "powermenu-button"
-        :onclick "eww open --toggle powermenu"
+        :onclick "$HOME/.config/eww/scripts/popup.sh powermenu >/dev/null 2>&1 &"
         (label :text "⏻")))))
 
 ;; ---------- POWER MENU ----------
 (defwindow powermenu
   :monitor 0
-  :geometry (geometry :x "-4px" :y "0px" :width "220px" :height "210px" :anchor "top right")
+  :geometry (geometry :x "-4px" :y "0px" :width "220px" :height "340px" :anchor "top right")
   :stacking "overlay"
   :exclusive false
   (box :class "popup-box" :orientation "v" :space-evenly false :spacing 10 :vexpand true :hexpand true
+    (button :class "powermenu-item" :vexpand true :onclick "eww close powermenu; swaylock -f"
+      (label :text "Blocca"))
+    (button :class "powermenu-item" :vexpand true :onclick "eww close powermenu; systemctl suspend"
+      (label :text "Sospendi"))
     (button :class "powermenu-item" :vexpand true :onclick "loginctl terminate-session $XDG_SESSION_ID"
       (label :text "Logout"))
     (button :class "powermenu-item" :vexpand true :onclick "systemctl reboot"
@@ -130,12 +164,22 @@
 ;; ---------- POPUP BATTERIA ----------
 (defwindow battery
   :monitor 0
-  :geometry (geometry :x "-4px" :y "0px" :width "340px" :height "240px" :anchor "top right")
+  :geometry (geometry :x "-4px" :y "0px" :width "340px" :height "300px" :anchor "top right")
   :stacking "overlay"
   :exclusive false
   (box :class "battery-box" :orientation "v" :space-evenly false :halign "fill" :spacing 10 :vexpand true :hexpand true
     (label :class "battery-title" :text "Batteria")
-    (label :class "battery-content" :wrap true :text "${battery_info}")))
+    (label :class "battery-content" :wrap true :text "${battery_info}")
+    (box :orientation "h" :spacing 6 :space-evenly true :hexpand true
+      (button :class "powermenu-item profile ${power_profile == 'power-saver' ? 'active' : ''}" :hexpand true
+        :onclick "powerprofilesctl set power-saver && eww poll power_profile"
+        (label :text "Risparmio"))
+      (button :class "powermenu-item profile ${power_profile == 'balanced' ? 'active' : ''}" :hexpand true
+        :onclick "powerprofilesctl set balanced && eww poll power_profile"
+        (label :text "Bilanciato"))
+      (button :class "powermenu-item profile ${power_profile == 'performance' ? 'active' : ''}" :hexpand true
+        :onclick "powerprofilesctl set performance && eww poll power_profile"
+        (label :text "Prestazioni")))))
 
 ;; ---------- POPUP BLUETOOTH ----------
 (defwindow bluetooth

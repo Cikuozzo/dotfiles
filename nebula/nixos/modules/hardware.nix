@@ -13,4 +13,6 @@
   # Aggiornamenti firmware dei dispositivi supportati (LVFS)
   # Uso: `fwupdmgr refresh && fwupdmgr get-updates`
   services.fwupd.enable = true;
+
+  services.power-profiles-daemon.enable = true;
 }

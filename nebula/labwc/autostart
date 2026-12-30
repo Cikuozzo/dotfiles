@@ -2,3 +2,20 @@ eww open bar &
 mako &
 swaybg -i /home/rocco/Immagini/minimal_lightbulb.jpg -m fill >/dev/null 2>&1 &
 lxqt-policykit-agent &
+
+# Server per terminale ed editor
+foot --server >/dev/null 2>&1 &
+emacs --daemon >/dev/null 2>&1 &
+
+# Blocco schermo prima della sospensione (sempre attivo)
+swayidle -w before-sleep 'swaylock -f' >/dev/null 2>&1 &
+# Blocco e sospensione per inattività (disattivabili con la caffeina)
+$HOME/.config/eww/scripts/idle.sh on
+
+# Indicatore volume/luminosità
+rm -f "$XDG_RUNTIME_DIR/wob.sock"
+mkfifo "$XDG_RUNTIME_DIR/wob.sock"
+tail -f "$XDG_RUNTIME_DIR/wob.sock" | wob >/dev/null 2>&1 &
+
+# Avviso batteria scarica
+$HOME/.config/labwc/scripts/battery-warn.sh >/dev/null 2>&1 &

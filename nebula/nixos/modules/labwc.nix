@@ -44,6 +44,8 @@
     mako              # notifiche
     fuzzel
     jq
+    wob        # indicatore volume/luminosità
+    libnotify  # fornisce notify-send     
     swaybg            # sfondo
     swaylock swayidle # blocco schermo
     grim
