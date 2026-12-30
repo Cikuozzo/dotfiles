@@ -31,3 +31,8 @@ link "$repo/eww"    "$config/eww"
 link "$repo/fuzzel" "$config/fuzzel"
 link "$repo/mako"   "$config/mako"
 link "$repo/foot"   "$config/foot"
+
+mkdir -p "$HOME/.local/share/applications"
+for file in "$repo"/applications/*.desktop; do
+    link "$file" "$HOME/.local/share/applications/$(basename "$file")"
+done
