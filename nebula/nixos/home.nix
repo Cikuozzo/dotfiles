@@ -21,7 +21,8 @@
     bitwarden-desktop
     telegram-desktop
     neovim
- ];
+    proton-vpn
+  ];
 
   programs.home-manager.enable = true;
 }
