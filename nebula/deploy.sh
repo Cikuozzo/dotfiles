@@ -32,6 +32,7 @@ link "$repo/fuzzel" "$config/fuzzel"
 link "$repo/mako"   "$config/mako"
 link "$repo/foot"   "$config/foot"
 link "$repo/swaylock" "$config/swaylock"
+link "$repo/gtk-3.0" "$config/gtk-3.0"
 
 mkdir -p "$HOME/.local/share/applications"
 for file in "$repo"/applications/*.desktop; do

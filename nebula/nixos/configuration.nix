@@ -21,6 +21,7 @@
       ./modules/zsh.nix
       ./modules/gaming.nix
       ./modules/intel.nix
+      ./modules/mimeapps.nix
     ];
 
   # Enable the OpenSSH daemon.
