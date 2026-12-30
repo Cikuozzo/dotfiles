@@ -3,22 +3,15 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";   # nuovo
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # ───3rd party sources ─────────────────────────────
-
-    # Sinty Desktop (modules/sinty.nix)
-    singularity-desktop.url = "github:mateoalfaro/singularity-flake";
-
-    # ─────────────────────────────────────────────────────────────
   };
 
   outputs = { self, nixpkgs, home-manager, ... }@inputs: {
-    nixosConfigurations.darkstar = nixpkgs.lib.nixosSystem {
+    nixosConfigurations.nebula = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       specialArgs = { inherit inputs; };                            # nuovo
       modules = [

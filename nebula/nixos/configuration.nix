@@ -20,7 +20,6 @@
       ./modules/user.nix
       ./modules/zsh.nix
       ./modules/gaming.nix
-      ./modules/sinty.nix
     ];
 
   # Enable the OpenSSH daemon.

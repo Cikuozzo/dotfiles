@@ -37,81 +37,10 @@
         "type": "github"
       }
     },
-    "nixpkgs-unstable": {
-      "locked": {
-        "lastModified": 1798465808,
-        "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_2": {
-      "locked": {
-        "lastModified": 1798271609,
-        "narHash": "sha256-RyqXT19cGiIB62mtaHsO+FqelbvC+LbF0q211xQyCxY=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "08188e72276848880a783b2a36619fe3766f3173",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "home-manager": "home-manager",
-        "nixpkgs": "nixpkgs",
-        "nixpkgs-unstable": "nixpkgs-unstable",
-        "singularity-desktop": "singularity-desktop"
-      }
-    },
-    "singularity-desktop": {
-      "inputs": {
-        "nixpkgs": "nixpkgs_2",
-        "singularity-desktop-src": "singularity-desktop-src"
-      },
-      "locked": {
-        "lastModified": 1798555110,
-        "narHash": "sha256-EAxEmczFVL10amWNPQyuilq9paD/iG0HlgqawvRBI8g=",
-        "owner": "mateoalfaro",
-        "repo": "singularity-flake",
-        "rev": "e0ace7e23c572f137b5bc1c0fec33677fa7c38e8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "mateoalfaro",
-        "repo": "singularity-flake",
-        "type": "github"
-      }
-    },
-    "singularity-desktop-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1798371012,
-        "narHash": "sha256-ZJ6MAaEM1jQWDdabh7NbiYyUuovqGA9tRwW9CfcHJJs=",
-        "ref": "refs/heads/master",
-        "rev": "c4d48e720a2949f72404c7955999ca6a7926176e",
-        "revCount": 434,
-        "submodules": true,
-        "type": "git",
-        "url": "https://github.com/singularityos-lab/singularity-desktop.git"
-      },
-      "original": {
-        "submodules": true,
-        "type": "git",
-        "url": "https://github.com/singularityos-lab/singularity-desktop.git"
+        "nixpkgs": "nixpkgs"
       }
     }
   },

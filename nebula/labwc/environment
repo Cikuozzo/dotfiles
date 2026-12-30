@@ -1,2 +1,6 @@
 # Variabili della sessione labwc
 GTK_THEME=Adwaita:dark
+XCURSOR_THEME=Singularity
+XCURSOR_SIZE=24
+XCURSOR_PATH=/home/rocco/.local/share/icons:/home/rocco/.icons:/nix/store/xb6w31dphmrh2zn3lf6chjq3j6vzzfml-sinty-desktop-core-unstable-c4d48e7/share/icons:/home/rocco/.local/share/flatpak/exports/share/icons:/var/lib/flatpak/exports/share/icons:/nix/store/ck6hzwm1h8scjwfcz3n5z1i1k1mhfdjb-desktops/share/icons:/home/rocco/.nix-profile/share/icons:/nix/profile/share/icons:/home/rocco/.local/state/nix/profile/share/icons:/etc/profiles/per-user/rocco/share/icons:/nix/var/nix/profiles/default/share/icons:/run/current-system/sw/share/icons:/usr/share/icons:/usr/share/pixmaps
+QT_IM_MODULE=wayland

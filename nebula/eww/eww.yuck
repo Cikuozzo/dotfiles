@@ -57,10 +57,11 @@
         (box :spacing 4 :space-evenly false
           (label :text "󰖩")
           (label :text "${network}")))
-      ;; Volume
+      ;; Volume — sinistro: pavucontrol, destro: muto, rotellina: regola
       (eventbox
         :onscroll "if [ {} = 'up' ]; then wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+; else wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-; fi && eww poll volume"
-        :onclick "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && eww poll volume && eww poll muted"
+        :onclick "pavucontrol >/dev/null 2>&1 &"
+        :onrightclick "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && eww poll muted"
         (box :class "module" :spacing 4 :space-evenly false
           (label :text "${muted == 'true' ? '󰝟' : '󰕾'}")
           (label :text "${volume}%")))
